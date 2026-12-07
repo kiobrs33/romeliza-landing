@@ -2,3 +2,8 @@ allowBuilds:
   sharp: true
   esbuild: true
   unrs-resolver: true
+# Equivalente para pnpm 10 (el que usa Vercel con lockfile 9.0)
+onlyBuiltDependencies:
+  - sharp
+  - esbuild
+  - unrs-resolver

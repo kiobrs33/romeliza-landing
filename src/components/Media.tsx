@@ -10,11 +10,15 @@ type Props = {
   priority?: boolean
 }
 
+// Payload arma URLs absolutas con serverURL; las del propio sitio se usan relativas para next/image.
+const ORIGEN = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, '') || ''
+const relativa = (url: string) => (ORIGEN && url.startsWith(ORIGEN + '/') ? url.slice(ORIGEN.length) : url)
+
 /** Renderiza una imagen del CMS. Si no hay imagen, no renderiza nada (el contenedor muestra su fondo). */
 export function Media({ media, size, className, sizes = '100vw', priority }: Props) {
   if (!media || typeof media !== 'object' || !media.url) return null
   const variant = size ? media.sizes?.[size] : undefined
-  const url = variant?.url || media.url
+  const url = relativa(variant?.url || media.url)
   return (
     <Image
       src={url}
