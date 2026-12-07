@@ -1,164 +1,215 @@
-:root {
-  --font-mono: 'Roboto Mono', monospace;
+@import 'tailwindcss';
+
+/* Pantalla ancha pero baja (laptops, ventanas con barras): la portada se compacta para que el buscador entre sin bajar. */
+@custom-variant bajo (@media (min-width: 64rem) and (max-height: 46rem));
+
+/*
+ * Sitio de empresa de buses: azul marino para la estructura, amarillo para lo que más importa
+ * (la palabra destacada y la acción principal), blanco y gris azulado por secciones.
+ * Amarillo (--brand) y marino (--brand-2) se editan en el CMS y llegan como variables en <body>.
+ */
+@theme inline {
+  --color-navy: var(--brand-2, #0b2559);
+  --color-yellow: var(--brand, #ffc629);
+  --color-blue: #1d4ed8;
+  --color-blue-50: #e8f0fe;
+  --color-surface: #f3f6fb;
+  --color-white: #ffffff;
+  --color-ink: #0f1b33;
+  --color-ink-2: #4a5671;
+  --color-line: #dfe5ef;
+  --color-alarm: #b42318;
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --shadow-card: 0 12px 32px -14px rgb(11 37 89 / 0.22);
+  /* ease-out fuerte: arranca rápido, responde al instante (reemplaza el ease-out débil por defecto). */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-* {
-  box-sizing: border-box;
-}
-
-html {
-  font-size: 18px;
-  line-height: 32px;
-
-  background: rgb(0, 0, 0);
-  -webkit-font-smoothing: antialiased;
-}
-
-html,
-body,
-#app {
-  height: 100%;
-}
-
-body {
-  font-family: system-ui;
-  font-size: 18px;
-  line-height: 32px;
-
-  margin: 0;
-  color: rgb(1000, 1000, 1000);
-
-  @media (max-width: 1024px) {
-    font-size: 15px;
-    line-height: 24px;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    /* Lo que se enfoca o se enlaza con # no queda debajo del encabezado fijo. */
+    scroll-padding-top: 5.5rem;
+    -webkit-tap-highlight-color: transparent;
   }
-}
-
-img {
-  max-width: 100%;
-  height: auto;
-  display: block;
-}
-
-h1 {
-  margin: 40px 0;
-  font-size: 64px;
-  line-height: 70px;
-  font-weight: bold;
-
-  @media (max-width: 1024px) {
-    margin: 24px 0;
-    font-size: 42px;
-    line-height: 42px;
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
   }
-
-  @media (max-width: 768px) {
-    font-size: 38px;
-    line-height: 38px;
+  body {
+    --color-navy: var(--brand-2, #0b2559);
+    --color-yellow: var(--brand, #ffc629);
+    @apply bg-white text-ink antialiased;
+    accent-color: var(--color-navy);
+    font-variant-numeric: lining-nums;
   }
-
-  @media (max-width: 400px) {
-    font-size: 32px;
-    line-height: 32px;
+  ::selection {
+    background: var(--color-yellow);
+    color: var(--color-navy);
   }
-}
-
-p {
-  margin: 24px 0;
-
-  @media (max-width: 1024px) {
-    margin: calc(var(--base) * 0.75) 0;
+  :focus-visible {
+    outline: 2.5px solid var(--color-blue);
+    outline-offset: 2px;
   }
-}
-
-a {
-  color: currentColor;
-
-  &:focus {
-    opacity: 0.8;
-    outline: none;
+  a {
+    text-underline-offset: 4px;
   }
-
-  &:active {
+  input,
+  textarea,
+  select {
+    caret-color: var(--color-blue);
+  }
+  ::-webkit-calendar-picker-indicator {
+    cursor: pointer;
     opacity: 0.7;
-    outline: none;
+  }
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
   }
 }
 
-svg {
-  vertical-align: middle;
+@utility font-display {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+}
+@utility field-label {
+  @apply mb-1.5 block text-sm font-semibold text-ink;
+}
+@utility container-x {
+  @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+}
+@utility section-title {
+  @apply font-display text-[2rem] text-navy sm:text-[2.5rem];
 }
 
-.home {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: center;
-  height: 100vh;
-  padding: 45px;
-  max-width: 1024px;
-  margin: 0 auto;
-  overflow: hidden;
+@utility btn {
+  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-6 py-2.5 text-[0.975rem] font-bold;
+  @apply press transition-[color,background-color,border-color,scale];
+}
+/* Se hunde un poco al presionar: confirma el toque (en el celular no hay otra señal). */
+@utility press {
+  @apply duration-150 ease-out active:scale-[0.97] motion-reduce:active:scale-100;
+}
+/* La acción principal de cada vista: amarillo con letra marino. */
+@utility btn-go {
+  @apply btn bg-yellow text-navy hover:bg-[color-mix(in_oklab,var(--color-yellow)_88%,black)];
+}
+@utility btn-primary {
+  @apply btn bg-navy text-white hover:bg-[color-mix(in_oklab,var(--color-navy)_85%,white)];
+}
+@utility btn-outline {
+  @apply btn border-[1.5px] border-navy/25 bg-white text-navy hover:border-navy;
+}
+/* Ícono en círculo azul claro. */
+@utility icon-dot {
+  @apply grid shrink-0 place-items-center rounded-full bg-blue-50 text-blue;
+}
 
-  @media (max-width: 400px) {
-    padding: 24px;
+/* Campos: 16px en móvil evita el zoom de iOS. */
+@utility field-input {
+  @apply block h-12 w-full rounded-xl border border-line bg-white px-3.5 text-base text-ink transition-colors hover:border-ink-2/50 focus:border-blue focus:ring-2 focus:ring-blue/15 focus:outline-none disabled:bg-surface disabled:text-ink-2;
+  @apply aria-[invalid=true]:border-alarm aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-alarm/15;
+}
+@utility field {
+  @apply field-input mt-1.5 h-auto py-2.5;
+}
+
+@utility panel {
+  @apply relative rounded-2xl bg-white shadow-(--shadow-card);
+}
+
+@utility prose-cms {
+  & p {
+    @apply mb-4 max-w-[68ch] leading-relaxed;
   }
-
-  .content {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    flex-grow: 1;
-
-    h1 {
-      text-align: center;
-    }
+  & h2 {
+    @apply font-display mt-8 mb-3 text-2xl text-navy;
   }
-
-  .links {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-
-    a {
-      text-decoration: none;
-      padding: 0.25rem 0.5rem;
-      border-radius: 4px;
-    }
-
-    .admin {
-      color: rgb(0, 0, 0);
-      background: rgb(1000, 1000, 1000);
-      border: 1px solid rgb(0, 0, 0);
-    }
-
-    .docs {
-      color: rgb(1000, 1000, 1000);
-      background: rgb(0, 0, 0);
-      border: 1px solid rgb(1000, 1000, 1000);
-    }
+  & ul {
+    @apply mb-4 list-disc pl-6;
   }
+  & a {
+    @apply font-semibold text-blue underline;
+  }
+}
 
-  .footer {
-    display: flex;
-    align-items: center;
-    gap: 8px;
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rise-in {
+  animation: rise-in 300ms var(--ease-out) both;
+}
 
-    @media (max-width: 1024px) {
-      flex-direction: column;
-      gap: 6px;
-    }
+/*
+ * Lo que se abre con <details> (menú móvil, respuestas) entra en vez de aparecer de golpe.
+ * Keyframes porque el contenido de <details> no tiene estado previo del cual transicionar.
+ */
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+details[open] > .abre-menu {
+  transform-origin: top right; /* nace del botón de menú, no del centro */
+  animation: pop-in 200ms var(--ease-out);
+}
+details[open] > .abre-respuesta {
+  animation: rise-in 220ms var(--ease-out);
+}
+/* Portada: cada palabra destacada se descubre de izquierda a derecha. Sin JS: si el CSS carga, se ve. */
+@keyframes pinta {
+  from {
+    clip-path: inset(-0.1em 100% -0.2em -0.05em);
+  }
+  to {
+    clip-path: inset(-0.1em -0.05em -0.2em -0.05em);
+  }
+}
+.pinta {
+  display: inline-block;
+  animation: pinta 560ms var(--ease-out) both;
+}
 
-    p {
-      margin: 0;
-    }
+/* Cambio de contenido en un botón (Enviar → Abriendo WhatsApp): un desenfoque breve une ambos estados. */
+@keyframes cambia-estado {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+    transform: translateY(3px);
+  }
+}
+.cambia-estado {
+  animation: cambia-estado 220ms var(--ease-out);
+}
 
-    .codeLink {
-      text-decoration: none;
-      padding: 0 0.5rem;
-      background: rgb(60, 60, 60);
-      border-radius: 4px;
-    }
+@media (prefers-reduced-motion: reduce) {
+  .rise-in,
+  details[open] > .abre-menu,
+  details[open] > .abre-respuesta,
+  .pinta,
+  .cambia-estado {
+    animation: fade-in 150ms ease;
   }
 }

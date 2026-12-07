@@ -26,6 +26,6 @@ export async function login({
 
   await page.waitForURL(`${serverURL}/admin`)
 
-  const dashboardArtifact = page.locator('span[title="Dashboard"]')
-  await expect(dashboardArtifact).toBeVisible()
+  // Escritorio propio del panel (src/components/admin/Escritorio.tsx).
+  await expect(page.getByRole('heading', { name: 'Panel de Romeliza', level: 1 })).toBeVisible()
 }

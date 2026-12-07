@@ -67,8 +67,13 @@ export interface Config {
   };
   blocks: {};
   collections: {
-    users: User;
+    rutas: Ruta;
+    oficinas: Oficina;
+    departamentos: Departamento;
+    faqs: Faq;
+    reclamaciones: Reclamacione;
     media: Media;
+    users: User;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -76,19 +81,34 @@ export interface Config {
   };
   collectionsJoins: {};
   collectionsSelect: {
-    users: UsersSelect<false> | UsersSelect<true>;
+    rutas: RutasSelect<false> | RutasSelect<true>;
+    oficinas: OficinasSelect<false> | OficinasSelect<true>;
+    departamentos: DepartamentosSelect<false> | DepartamentosSelect<true>;
+    faqs: FaqsSelect<false> | FaqsSelect<true>;
+    reclamaciones: ReclamacionesSelect<false> | ReclamacionesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
   };
   db: {
-    defaultIDType: string;
+    defaultIDType: number;
   };
   fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    configuracion: Configuracion;
+    home: Home;
+    encomiendas: Encomienda;
+    nosotros: Nosotro;
+  };
+  globalsSelect: {
+    configuracion: ConfiguracionSelect<false> | ConfiguracionSelect<true>;
+    home: HomeSelect<false> | HomeSelect<true>;
+    encomiendas: EncomiendasSelect<false> | EncomiendasSelect<true>;
+    nosotros: NosotrosSelect<false> | NosotrosSelect<true>;
+  };
   locale: null;
   widgets: {
     collections: CollectionsWidget;
@@ -119,10 +139,196 @@ export interface UserAuthOperations {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "rutas".
+ */
+export interface Ruta {
+  id: number;
+  titulo?: string | null;
+  origen: string;
+  destino: string;
+  /**
+   * URL de la ruta. Se genera sola: arequipa-a-lima
+   */
+  slug?: string | null;
+  activa?: boolean | null;
+  /**
+   * Se muestra en la página de inicio
+   */
+  destacada?: boolean | null;
+  orden?: number | null;
+  imagen?: (number | null) | Media;
+  precioDesde?: number | null;
+  /**
+   * Ej.: 16 h
+   */
+  duracion?: string | null;
+  descripcion?: string | null;
+  horarios?:
+    | {
+        /**
+         * Ej.: 07:30 p. m.
+         */
+        hora: string;
+        servicio?: ('economico' | 'semicama' | 'cama160' | 'cama180') | null;
+        dias?: ('diario' | 'lun' | 'mar' | 'mie' | 'jue' | 'vie' | 'sab' | 'dom')[] | null;
+        terminal?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Si lo dejas vacío se usa un mensaje automático con origen y destino.
+   */
+  mensajeWhatsApp?: string | null;
+  /**
+   * Si lo dejas vacío se usa el WhatsApp principal de la configuración.
+   */
+  whatsapp?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media".
+ */
+export interface Media {
+  id: number;
+  alt: string;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+  sizes?: {
+    thumb?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    card?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    hero?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "oficinas".
+ */
+export interface Oficina {
+  id: number;
+  nombre: string;
+  tipo: 'agencia' | 'terminal' | 'principal' | 'almacen';
+  departamento: number | Departamento;
+  ciudad: string;
+  direccion: string;
+  telefono?: string | null;
+  /**
+   * Ej.: 987654321
+   */
+  whatsapp?: string | null;
+  /**
+   * Ej.: Lun a Dom 6:00 a. m. – 10:00 p. m.
+   */
+  horario?: string | null;
+  servicios?: ('pasajes' | 'encomiendas' | 'carga')[] | null;
+  /**
+   * Si lo dejas vacío, se genera a partir de la dirección.
+   */
+  mapsUrl?: string | null;
+  orden?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Los 25 departamentos del Perú. Se pintan en el mapa cuando tienen al menos una oficina asociada.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "departamentos".
+ */
+export interface Departamento {
+  id: number;
+  nombre: string;
+  /**
+   * Ej.: PE-ARE. Debe coincidir con el mapa; no lo cambies.
+   */
+  codigo: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "faqs".
+ */
+export interface Faq {
+  id: number;
+  pregunta: string;
+  respuesta: string;
+  categoria?: ('general' | 'compra' | 'equipaje' | 'documentos' | 'mascotas' | 'encomiendas') | null;
+  orden?: number | null;
+  enInicio?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "reclamaciones".
+ */
+export interface Reclamacione {
+  id: number;
+  numero?: string | null;
+  fechaLimite?: string | null;
+  estado?: ('pendiente' | 'revision' | 'respondido' | 'cerrado') | null;
+  nombreCompleto: string;
+  tipoDocumento: 'DNI' | 'CE' | 'PAS' | 'RUC';
+  numeroDocumento: string;
+  domicilio: string;
+  telefono: string;
+  email: string;
+  menorDeEdad?: boolean | null;
+  apoderado?: string | null;
+  tipoBien: 'servicio' | 'producto';
+  montoReclamado?: number | null;
+  descripcionBien: string;
+  tipo: 'reclamo' | 'queja';
+  detalle: string;
+  pedido: string;
+  respuesta?: string | null;
+  fechaRespuesta?: string | null;
+  /**
+   * Desde dónde se envió la hoja. Solo como respaldo.
+   */
+  ip?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
 export interface User {
-  id: string;
+  id: number;
+  nombre?: string | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -145,29 +351,10 @@ export interface User {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media".
- */
-export interface Media {
-  id: string;
-  alt: string;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
-  id: string;
+  id: number;
   key: string;
   data:
     | {
@@ -184,20 +371,40 @@ export interface PayloadKv {
  * via the `definition` "payload-locked-documents".
  */
 export interface PayloadLockedDocument {
-  id: string;
+  id: number;
   document?:
     | ({
-        relationTo: 'users';
-        value: string | User;
+        relationTo: 'rutas';
+        value: number | Ruta;
+      } | null)
+    | ({
+        relationTo: 'oficinas';
+        value: number | Oficina;
+      } | null)
+    | ({
+        relationTo: 'departamentos';
+        value: number | Departamento;
+      } | null)
+    | ({
+        relationTo: 'faqs';
+        value: number | Faq;
+      } | null)
+    | ({
+        relationTo: 'reclamaciones';
+        value: number | Reclamacione;
       } | null)
     | ({
         relationTo: 'media';
-        value: string | Media;
+        value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: number | User;
       } | null);
   globalSlug?: string | null;
   user: {
     relationTo: 'users';
-    value: string | User;
+    value: number | User;
   };
   updatedAt: string;
   createdAt: string;
@@ -207,10 +414,10 @@ export interface PayloadLockedDocument {
  * via the `definition` "payload-preferences".
  */
 export interface PayloadPreference {
-  id: string;
+  id: number;
   user: {
     relationTo: 'users';
-    value: string | User;
+    value: number | User;
   };
   key?: string | null;
   value?:
@@ -230,7 +437,7 @@ export interface PayloadPreference {
  * via the `definition` "payload-migrations".
  */
 export interface PayloadMigration {
-  id: string;
+  id: number;
   name?: string | null;
   batch?: number | null;
   updatedAt: string;
@@ -238,26 +445,103 @@ export interface PayloadMigration {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users_select".
+ * via the `definition` "rutas_select".
  */
-export interface UsersSelect<T extends boolean = true> {
-  updatedAt?: T;
-  createdAt?: T;
-  email?: T;
-  resetPasswordToken?: T;
-  resetPasswordExpiration?: T;
-  salt?: T;
-  hash?: T;
-  resetPasswordRequestedAt?: T;
-  loginAttempts?: T;
-  lockUntil?: T;
-  sessions?:
+export interface RutasSelect<T extends boolean = true> {
+  titulo?: T;
+  origen?: T;
+  destino?: T;
+  slug?: T;
+  activa?: T;
+  destacada?: T;
+  orden?: T;
+  imagen?: T;
+  precioDesde?: T;
+  duracion?: T;
+  descripcion?: T;
+  horarios?:
     | T
     | {
+        hora?: T;
+        servicio?: T;
+        dias?: T;
+        terminal?: T;
         id?: T;
-        createdAt?: T;
-        expiresAt?: T;
       };
+  mensajeWhatsApp?: T;
+  whatsapp?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "oficinas_select".
+ */
+export interface OficinasSelect<T extends boolean = true> {
+  nombre?: T;
+  tipo?: T;
+  departamento?: T;
+  ciudad?: T;
+  direccion?: T;
+  telefono?: T;
+  whatsapp?: T;
+  horario?: T;
+  servicios?: T;
+  mapsUrl?: T;
+  orden?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "departamentos_select".
+ */
+export interface DepartamentosSelect<T extends boolean = true> {
+  nombre?: T;
+  codigo?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "faqs_select".
+ */
+export interface FaqsSelect<T extends boolean = true> {
+  pregunta?: T;
+  respuesta?: T;
+  categoria?: T;
+  orden?: T;
+  enInicio?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "reclamaciones_select".
+ */
+export interface ReclamacionesSelect<T extends boolean = true> {
+  numero?: T;
+  fechaLimite?: T;
+  estado?: T;
+  nombreCompleto?: T;
+  tipoDocumento?: T;
+  numeroDocumento?: T;
+  domicilio?: T;
+  telefono?: T;
+  email?: T;
+  menorDeEdad?: T;
+  apoderado?: T;
+  tipoBien?: T;
+  montoReclamado?: T;
+  descripcionBien?: T;
+  tipo?: T;
+  detalle?: T;
+  pedido?: T;
+  respuesta?: T;
+  fechaRespuesta?: T;
+  ip?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -276,6 +560,64 @@ export interface MediaSelect<T extends boolean = true> {
   height?: T;
   focalX?: T;
   focalY?: T;
+  sizes?:
+    | T
+    | {
+        thumb?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        card?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        hero?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+      };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users_select".
+ */
+export interface UsersSelect<T extends boolean = true> {
+  nombre?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  email?: T;
+  resetPasswordToken?: T;
+  resetPasswordExpiration?: T;
+  salt?: T;
+  hash?: T;
+  resetPasswordRequestedAt?: T;
+  loginAttempts?: T;
+  lockUntil?: T;
+  sessions?:
+    | T
+    | {
+        id?: T;
+        createdAt?: T;
+        expiresAt?: T;
+      };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -316,6 +658,363 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "configuracion".
+ */
+export interface Configuracion {
+  id: number;
+  nombreComercial: string;
+  razonSocial: string;
+  ruc: string;
+  eslogan?: string | null;
+  direccionFiscal?: string | null;
+  logo?: (number | null) | Media;
+  /**
+   * Botones principales y palabra destacada. Hoy: amarillo #FFC629.
+   */
+  colorPrimario?: string | null;
+  /**
+   * Encabezados, títulos y pie de página. Hoy: azul marino #0B2559.
+   */
+  colorSecundario?: string | null;
+  /**
+   * Número al que llegan las compras de pasajes
+   */
+  whatsapp: string;
+  telefono?: string | null;
+  email?: string | null;
+  emailReclamos?: string | null;
+  horarioAtencion?: string | null;
+  /**
+   * Se muestra junto a los botones de compra para dar confianza
+   */
+  tiempoRespuesta?: string | null;
+  redes?: {
+    facebook?: string | null;
+    instagram?: string | null;
+    tiktok?: string | null;
+    youtube?: string | null;
+  };
+  terminos?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  privacidad?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  seoTitulo?: string | null;
+  seoDescripcion?: string | null;
+  seoImagen?: (number | null) | Media;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home".
+ */
+export interface Home {
+  id: number;
+  slides?:
+    | {
+        titulo: string;
+        subtitulo?: string | null;
+        imagen?: (number | null) | Media;
+        ctaTexto?: string | null;
+        /**
+         * Vacío = WhatsApp de ventas. Ej.: /rutas
+         */
+        ctaUrl?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  cifras?:
+    | {
+        /**
+         * Ej.: +25
+         */
+        valor: string;
+        /**
+         * Ej.: años de experiencia
+         */
+        etiqueta: string;
+        id?: string | null;
+      }[]
+    | null;
+  beneficiosTitulo?: string | null;
+  beneficiosImagen?: (number | null) | Media;
+  beneficios?:
+    | {
+        icono?: ('shield' | 'clock' | 'seat' | 'bus' | 'box' | 'pin' | 'star' | 'users') | null;
+        titulo: string;
+        descripcion?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  rutasTitulo?: string | null;
+  rutasSubtitulo?: string | null;
+  mapaTitulo?: string | null;
+  mapaSubtitulo?: string | null;
+  encomiendasTitulo?: string | null;
+  encomiendasTexto?: string | null;
+  faqTitulo?: string | null;
+  ctaFinalTitulo?: string | null;
+  ctaFinalTexto?: string | null;
+  ctaFinalImagen?: (number | null) | Media;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "encomiendas".
+ */
+export interface Encomienda {
+  id: number;
+  titulo?: string | null;
+  introduccion?: string | null;
+  imagen?: (number | null) | Media;
+  servicios?:
+    | {
+        nombre: string;
+        descripcion?: string | null;
+        caracteristicas?:
+          | {
+              texto: string;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  requisitos?:
+    | {
+        texto: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Vacío = WhatsApp de ventas
+   */
+  whatsappCotizacion?: string | null;
+  /**
+   * Si tienes un sistema de tracking, pega aquí su enlace
+   */
+  urlRastreo?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "nosotros".
+ */
+export interface Nosotro {
+  id: number;
+  titulo?: string | null;
+  imagen?: (number | null) | Media;
+  historia?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  mision?: string | null;
+  vision?: string | null;
+  valores?:
+    | {
+        titulo: string;
+        descripcion?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  flota?:
+    | {
+        nombre: string;
+        descripcion?: string | null;
+        imagen?: (number | null) | Media;
+        id?: string | null;
+      }[]
+    | null;
+  galeria?: (number | Media)[] | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "configuracion_select".
+ */
+export interface ConfiguracionSelect<T extends boolean = true> {
+  nombreComercial?: T;
+  razonSocial?: T;
+  ruc?: T;
+  eslogan?: T;
+  direccionFiscal?: T;
+  logo?: T;
+  colorPrimario?: T;
+  colorSecundario?: T;
+  whatsapp?: T;
+  telefono?: T;
+  email?: T;
+  emailReclamos?: T;
+  horarioAtencion?: T;
+  tiempoRespuesta?: T;
+  redes?:
+    | T
+    | {
+        facebook?: T;
+        instagram?: T;
+        tiktok?: T;
+        youtube?: T;
+      };
+  terminos?: T;
+  privacidad?: T;
+  seoTitulo?: T;
+  seoDescripcion?: T;
+  seoImagen?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home_select".
+ */
+export interface HomeSelect<T extends boolean = true> {
+  slides?:
+    | T
+    | {
+        titulo?: T;
+        subtitulo?: T;
+        imagen?: T;
+        ctaTexto?: T;
+        ctaUrl?: T;
+        id?: T;
+      };
+  cifras?:
+    | T
+    | {
+        valor?: T;
+        etiqueta?: T;
+        id?: T;
+      };
+  beneficiosTitulo?: T;
+  beneficiosImagen?: T;
+  beneficios?:
+    | T
+    | {
+        icono?: T;
+        titulo?: T;
+        descripcion?: T;
+        id?: T;
+      };
+  rutasTitulo?: T;
+  rutasSubtitulo?: T;
+  mapaTitulo?: T;
+  mapaSubtitulo?: T;
+  encomiendasTitulo?: T;
+  encomiendasTexto?: T;
+  faqTitulo?: T;
+  ctaFinalTitulo?: T;
+  ctaFinalTexto?: T;
+  ctaFinalImagen?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "encomiendas_select".
+ */
+export interface EncomiendasSelect<T extends boolean = true> {
+  titulo?: T;
+  introduccion?: T;
+  imagen?: T;
+  servicios?:
+    | T
+    | {
+        nombre?: T;
+        descripcion?: T;
+        caracteristicas?:
+          | T
+          | {
+              texto?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  requisitos?:
+    | T
+    | {
+        texto?: T;
+        id?: T;
+      };
+  whatsappCotizacion?: T;
+  urlRastreo?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "nosotros_select".
+ */
+export interface NosotrosSelect<T extends boolean = true> {
+  titulo?: T;
+  imagen?: T;
+  historia?: T;
+  mision?: T;
+  vision?: T;
+  valores?:
+    | T
+    | {
+        titulo?: T;
+        descripcion?: T;
+        id?: T;
+      };
+  flota?:
+    | T
+    | {
+        nombre?: T;
+        descripcion?: T;
+        imagen?: T;
+        id?: T;
+      };
+  galeria?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

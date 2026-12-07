@@ -48,3 +48,9 @@ node_modules/
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# base de datos local
+*.db
+*.db-journal
+
+/test-results/

@@ -7,6 +7,10 @@ const __filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(__filename)
 
 const nextConfig: NextConfig = {
+  experimental: {
+    // 404 propia para URLs sin ruta: hay dos layouts raíz (sitio y panel).
+    globalNotFound: true,
+  },
   images: {
     localPatterns: [
       {

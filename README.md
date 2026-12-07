@@ -1,67 +1,50 @@
-# Payload Blank Template
+# Romeliza: landing administrable
 
-This template comes configured with the bare minimum to get started on anything you need.
+Sitio web y CMS de **Transportes Romeliza S.A.C.** (RUC 20273841700), hecho con Next.js 16 y Payload CMS 3.
 
-## Quick start
+## Arranque local
 
-This template can be deployed directly from our Cloud hosting and it will setup MongoDB and cloud S3 object storage for media.
+```bash
+cp .env.example .env          # luego ajusta PAYLOAD_SECRET
+pnpm install
+pnpm seed                     # carga los 25 departamentos y datos DEMO
+pnpm dev                      # http://localhost:3000  ·  panel: http://localhost:3000/admin
+```
 
-## Quick Start - local setup
+- La primera vez que entres a `/admin`, crea el usuario administrador.
+- Para crearlo desde el seed: `SEED_ADMIN_EMAIL=... SEED_ADMIN_PASSWORD=... pnpm seed`.
 
-To spin up this template locally, follow these steps:
+## Qué se administra desde /admin
 
-### Clone
+| Sección | Qué controla |
+|---|---|
+| **Rutas y horarios** | Origen, destino, precio desde, duración, salidas (hora, servicio, días), imagen, "destacada" (aparece en inicio) y mensaje de WhatsApp. Cada ruta tiene su página SEO en `/rutas/<slug>`. |
+| **Oficinas y agencias** | Dirección, teléfono, WhatsApp, horario, servicios y departamento. **El mapa del Perú pinta automáticamente los departamentos que tienen al menos una oficina.** |
+| **Departamentos** | Los 25 departamentos (vienen del seed; no hace falta tocarlos). |
+| **Preguntas frecuentes** | Por categoría. Con "Mostrar en inicio" aparecen en la home. |
+| **Libro de Reclamaciones** | Hojas recibidas desde la web, con correlativo `AAAA-000001` y fecha límite (15 días hábiles). Aquí se registra la respuesta. No se pueden eliminar. |
+| **Configuración general** | Razón social, RUC, logo, colores de marca, WhatsApp de ventas, redes, textos legales y SEO. |
+| **Página de inicio** | Slides del hero, cifras, beneficios y títulos de las secciones. |
+| **Encomiendas y carga** | Servicios, requisitos, WhatsApp de cotización y URL de rastreo opcional. |
+| **Nosotros** | Historia, misión, visión, valores, flota y galería. |
 
-After you click the `Deploy` button above, you'll want to have standalone copy of this repo on your machine. If you've already cloned this repo, skip to [Development](#development).
+Los cambios se publican al instante: los hooks de Payload revalidan la caché de Next.js.
 
-### Development
+## Producción
 
-1. First [clone the repo](#clone) if you have not done so already
-2. `cd my-project && cp .env.example .env` to copy the example environment variables. You'll need to add the `MONGODB_URL` from your Cloud project to your `.env` if you want to use S3 storage and the MongoDB database that was created for you.
+- **Base de datos:** si `DATABASE_URL` empieza con `postgres://`, se usa Postgres; si no, SQLite.
+- **Correo:** con `SMTP_HOST` y las demás variables `SMTP_*` definidas se envían los correos de constancia del Libro de Reclamaciones. Sin ellas, los correos solo se escriben en la consola.
+- **URL del sitio:** `NEXT_PUBLIC_SITE_URL` debe ser el dominio final. Se usa en el sitemap, las URLs canónicas y Open Graph.
+- **Comandos:** `pnpm build && pnpm start`.
 
-3. `pnpm install && pnpm dev` to install dependencies and start the dev server
-4. open `http://localhost:3000` to open the app in your browser
+## Pruebas
 
-That's it! Changes made in `./src` will be reflected in your app. Follow the on-screen instructions to login and create your first admin user. Then check out [Production](#production) once you're ready to build and serve your app, and [Deployment](#deployment) when you're ready to go live.
+`pnpm test:e2e` ejecuta una prueba de humo con Playwright. Recorre la home, el clic en el mapa, la página de una ruta y el envío de un reclamo.
 
-#### Docker (Optional)
+Ojo: cada ejecución registra un reclamo de prueba en la base de datos.
 
-If you prefer to use Docker for local development instead of a local MongoDB instance, the provided docker-compose.yml file can be used.
+## Pendiente del cliente
 
-To do so, follow these steps:
+Logo, colores, rutas y horarios reales, oficinas con dirección y teléfono, números de WhatsApp, fotos de buses y destinos, historia, misión y visión, textos legales y datos SMTP. Todo lo marcado **DEMO** en el seed debe reemplazarse.
 
-- Modify the `MONGODB_URL` in your `.env` file to `mongodb://127.0.0.1/<dbname>`
-- Modify the `docker-compose.yml` file's `MONGODB_URL` to match the above `<dbname>`
-- Run `docker-compose up` to start the database, optionally pass `-d` to run in the background.
-
-## How it works
-
-The Payload config is tailored specifically to the needs of most websites. It is pre-configured in the following ways:
-
-### Collections
-
-See the [Collections](https://payloadcms.com/docs/configuration/collections) docs for details on how to extend this functionality.
-
-- #### Users (Authentication)
-
-  Users are auth-enabled collections that have access to the admin panel.
-
-  For additional help, see the official [Auth Example](https://github.com/payloadcms/payload/tree/3.x/examples/auth) or the [Authentication](https://payloadcms.com/docs/authentication/overview#authentication-overview) docs.
-
-- #### Media
-
-  This is the uploads enabled collection. It features pre-configured sizes, focal point and manual resizing to help you manage your pictures.
-
-### Docker
-
-Alternatively, you can use [Docker](https://www.docker.com) to spin up this template locally. To do so, follow these steps:
-
-1. Follow [steps 1 and 2 from above](#development), the docker-compose file will automatically use the `.env` file in your project root
-1. Next run `docker-compose up`
-1. Follow [steps 4 and 5 from above](#development) to login and create your first admin user
-
-That's it! The Docker instance will help you get up and running quickly while also standardizing the development environment across your teams.
-
-## Questions
-
-If you have any issues or questions, reach out to us on [Discord](https://discord.com/invite/payload) or start a [GitHub discussion](https://github.com/payloadcms/payload/discussions).
+El mapa se generó a partir de los límites departamentales del INEI, vía `github.com/juaneladio/peru-geojson`.

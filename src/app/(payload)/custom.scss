@@ -1,0 +1,282 @@
+/*
+ * Panel de Romeliza: la interfaz de Payload, con la marca del sitio en los detalles.
+ * Marino para la acción principal; amarillo solo como acento de estado (actual, foco del escritorio).
+ * Figtree llega por next/font (src/components/admin/fuente.ts) y aquí se usa por nombre.
+ */
+:root {
+  --rm-navy: #0b2559;
+  --rm-navy-hover: #1b3a7a;
+  --rm-yellow: #ffc629;
+  --rm-yellow-soft: #fff4d1;
+  --rm-alarm: #b42318;
+  --font-body: 'Figtree', 'Figtree Fallback', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+}
+
+/* Acción principal: marino con texto blanco (en oscuro, amarillo con texto marino). */
+html[data-theme='light'] .btn--style-primary {
+  --bg-color: var(--rm-navy);
+  --hover-bg: var(--rm-navy-hover);
+  --color: #fff;
+}
+html[data-theme='dark'] .btn--style-primary {
+  --bg-color: var(--rm-yellow);
+  --hover-bg: #ffd75e;
+  --color: var(--rm-navy);
+}
+.btn--style-primary.btn--disabled {
+  --bg-color: var(--theme-elevation-150);
+  --hover-bg: var(--theme-elevation-150);
+  --color: var(--theme-elevation-500);
+}
+.btn {
+  font-weight: 600;
+  transition-property: background-color, color, border-color, scale;
+  transition-duration: 150ms;
+}
+.btn:active:not(.btn--disabled) {
+  scale: 0.97;
+}
+
+/* Página actual en el menú lateral: el indicador nativo, en amarillo. */
+.nav__link-indicator {
+  background: var(--rm-yellow);
+  width: 3px;
+}
+
+::selection {
+  background: var(--rm-yellow);
+  color: var(--rm-navy);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn:active:not(.btn--disabled) {
+    scale: 1;
+  }
+}
+
+/* ---------- Escritorio ---------- */
+.rm-escritorio {
+  padding-top: 8px;
+  padding-bottom: 64px;
+  max-width: 1200px;
+}
+.rm-escritorio__cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-bottom: 20px;
+}
+.rm-escritorio__cabecera h1 {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+/* Títulos de listas y fichas con el mismo peso que el escritorio (Payload trae 500). */
+.list-header__title,
+.doc-header__title {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.rm-enlace {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--theme-text);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--theme-elevation-300);
+}
+.rm-enlace:hover {
+  text-decoration-color: currentColor;
+}
+.rm-ico-s {
+  width: 16px;
+  height: 16px;
+}
+
+/* Aviso del Libro de Reclamaciones */
+.rm-aviso {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 18px 22px;
+  margin-bottom: 36px;
+  border-radius: 12px;
+  border: 1px solid var(--theme-elevation-150);
+  background: var(--theme-elevation-50);
+}
+.rm-aviso h2 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+.rm-aviso p {
+  margin: 4px 0 0;
+  color: var(--theme-elevation-650);
+}
+.rm-aviso .btn {
+  margin: 0;
+}
+.rm-aviso--pendiente {
+  border-color: color-mix(in oklab, var(--rm-yellow) 70%, transparent);
+  background: color-mix(in oklab, var(--rm-yellow) 14%, var(--theme-bg));
+}
+.rm-aviso--alerta {
+  border-color: var(--rm-alarm);
+  background: color-mix(in oklab, var(--rm-alarm) 8%, var(--theme-bg));
+}
+.rm-aviso--alerta p {
+  color: var(--rm-alarm);
+  font-weight: 600;
+}
+html[data-theme='dark'] .rm-aviso--alerta p {
+  color: #ff8a80;
+}
+
+/* Grupos de tareas */
+/* Columnas en vez de rejilla: los grupos tienen alturas distintas y así no queda un hueco. */
+.rm-grupos {
+  columns: 2 360px;
+  column-gap: 40px;
+}
+.rm-grupo {
+  break-inside: avoid;
+  margin-bottom: 32px;
+}
+.rm-grupo h2 {
+  margin: 0 0 10px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--theme-elevation-650);
+}
+.rm-grupo ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--theme-bg);
+}
+.rm-fila {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+}
+.rm-fila + .rm-fila {
+  border-top: 1px solid var(--theme-elevation-100);
+}
+.rm-fila__enlace {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 18px;
+  color: var(--theme-text);
+  text-decoration: none;
+  transition: background-color 150ms ease;
+}
+.rm-fila__enlace:hover {
+  background: var(--theme-elevation-50);
+}
+.rm-fila__enlace:focus-visible,
+.rm-fila__crear:focus-visible {
+  outline: 2px solid var(--rm-navy);
+  outline-offset: -2px;
+}
+html[data-theme='dark'] .rm-fila__enlace:focus-visible,
+html[data-theme='dark'] .rm-fila__crear:focus-visible {
+  outline-color: var(--rm-yellow);
+}
+.rm-fila__ico {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--rm-yellow-soft);
+  color: var(--rm-navy);
+}
+html[data-theme='dark'] .rm-fila__ico {
+  background: color-mix(in oklab, var(--rm-yellow) 18%, var(--theme-bg));
+  color: var(--rm-yellow);
+}
+.rm-fila__ico svg {
+  width: 20px;
+  height: 20px;
+}
+.rm-fila__cuerpo {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.rm-fila__titulo {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.rm-fila__texto {
+  color: var(--theme-elevation-650);
+  line-height: 1.45;
+}
+.rm-fila__dato {
+  margin-top: 4px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--theme-elevation-800);
+  font-variant-numeric: tabular-nums;
+}
+.rm-fila__flecha {
+  flex-shrink: 0;
+  align-self: center;
+  width: 18px;
+  height: 18px;
+  margin-left: auto;
+  color: var(--theme-elevation-400);
+  transition: translate 150ms ease, color 150ms ease;
+}
+.rm-fila__enlace:hover .rm-fila__flecha {
+  translate: 2px 0;
+  color: var(--theme-text);
+}
+/* Crear sin entrar a la lista: un + al costado de las colecciones. */
+.rm-fila__crear {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  border-left: 1px solid var(--theme-elevation-100);
+  color: var(--theme-elevation-650);
+  transition: background-color 150ms ease, color 150ms ease;
+}
+.rm-fila__crear:hover {
+  background: var(--rm-yellow-soft);
+  color: var(--rm-navy);
+}
+html[data-theme='dark'] .rm-fila__crear:hover {
+  background: color-mix(in oklab, var(--rm-yellow) 18%, var(--theme-bg));
+  color: var(--rm-yellow);
+}
+.rm-fila__crear svg {
+  width: 20px;
+  height: 20px;
+}
+
+@media (max-width: 600px) {
+  .rm-escritorio__cabecera h1 {
+    font-size: 1.625rem;
+  }
+  .rm-fila__enlace {
+    padding: 14px;
+  }
+}
